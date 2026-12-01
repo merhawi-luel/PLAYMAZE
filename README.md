@@ -1,42 +1,42 @@
-# Maze Generator and Solver - Phase 2 Core
+# Maze Generator and Solver - Phase 2
 
-This is a small, command-line version of the project for the Phase 2 course check. It generates a maze, checks that it is valid, and finds a route through it. It uses C++17 and CMake. There is no website, server, database, or WebAssembly build in this Phase 2 version.
+## Project overview
 
-## What the program does
+This project is a C++17 command-line implementation of the core maze data structures and algorithms. It generates a rectangular maze, validates its structure, finds a route from the upper-left cell to the lower-right cell, and prints the result as text.
 
-1. It makes a graph: each maze cell is a graph point, and each open passage is a connection between two points.
-2. It shuffles possible passages and uses Kruskal's algorithm with a Disjoint Set to open passages without making loops.
-3. It searches the maze with DFS (using a stack) and BFS (using a queue).
-4. It prints the maze and the number of cells each search visited.
+The Phase 2 scope is the algorithmic core and its unit tests. The project does not include the later web interface or WebAssembly integration.
 
-The project accepts sizes from 1 to 50 in the C++ core so that small boundary cases can be tested. The proposal's regular example range is 5 to 50. The included demo defaults to 10 by 10.
+## Implementation
 
-## Install the tools
+- **Maze representation:** A rectangular grid maps each cell to a graph vertex. Open passages are edges in an adjacency-list graph.
+- **Generation:** The program shuffles possible walls with Fisher-Yates and applies randomized Kruskal's algorithm. A custom Disjoint Set structure prevents cycles. A completed maze has `V - 1` passages for `V` cells.
+- **Search:** Iterative depth-first search (DFS) uses the custom stack. Breadth-first search (BFS) uses the custom circular-buffer queue. Parent links reconstruct the route; BFS finds a shortest route in an unweighted graph.
+- **Validation:** The validator checks that all cells are connected, no cycle exists, and the passage count is correct.
+- **Display:** The command-line demo marks the start as `S`, the goal as `G`, and the BFS route with green dots (`.`) in ANSI-compatible terminals. Each path cell resets its color before the next maze character.
 
-For the shortest Windows setup, install:
+The core accepts dimensions from 1 to 50 to support boundary tests. The proposal's normal maze range is 5 to 50. The default demo uses a 10 by 10 maze and seed 42.
 
-- A C++17 compiler. If you already have MinGW, the command is `g++`. Another Windows choice is Visual Studio Build Tools with **Desktop development with C++** selected.
-- Git for the team repository.
+## Requirements
 
-For the optional CMake commands below, install CMake 3.16 or newer. You do not need Node.js or a browser for this version.
+- A C++17 compiler.
+- For the included CMake workflow: CMake 3.16 or newer.
+- On Windows, `scripts/run_tests.ps1` uses MinGW `g++`.
 
-## Build and run on Windows
+## Build and test on Windows
 
-Open PowerShell in this project's folder. If you have MinGW's `g++`, the easiest way to build every test and the demo is:
+From PowerShell in the project directory, compile the unit tests and command-line demo with MinGW:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/run_tests.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\run_tests.ps1
 ```
 
-The script prints a `PASS` line for each test and builds the demo. Then run a repeatable 10 by 10 example:
+The script prints `PASS` for each successful test and builds `build\maze_demo.exe`. Run the demo with:
 
 ```powershell
 .\build\maze_demo.exe 10 10 42
 ```
 
-With Visual Studio CMake the executable may instead be at `build\Debug\maze_demo.exe`.
-
-If you use Visual Studio's C++ compiler instead of MinGW, build with CMake:
+To use CMake with Visual Studio's C++ compiler instead:
 
 ```powershell
 cmake -S . -B build
@@ -44,9 +44,11 @@ cmake --build build --config Debug
 ctest --test-dir build -C Debug --output-on-failure
 ```
 
-Arguments are `rows columns seed`. The seed is optional; the same seed gives the same maze on the same C++ library.
+Depending on the CMake generator, the executable is `build\Debug\maze_demo.exe` or `build\maze_demo.exe`.
 
-## Build and run on Linux or macOS
+## Build and test on Linux or macOS
+
+With CMake and a C++17 compiler installed:
 
 ```bash
 cmake -S . -B build
@@ -55,28 +57,16 @@ ctest --test-dir build --output-on-failure
 ./build/maze_demo 10 10 42
 ```
 
-## What the tests check
+The demo accepts `rows columns seed`. Reusing the same seed reproduces the same generated maze on the same standard library implementation.
 
-The tests are small programs that check one part of the project at a time:
+## Unit tests
 
-- `test_graph_grid`: cell numbering, neighboring cells, edges, and invalid coordinates.
-- `test_stack_queue`: last-in-first-out stack, first-in-first-out queue, queue wrap-around and growth, and empty cases.
-- `test_generation`: maze sizes, repeatable seeds, exactly one fewer passage than cells, connectivity, and no loops.
-- `test_solver`: BFS's shortest route on a maze with two possible routes, DFS and BFS paths, and invalid input.
-- `test_validation`: a valid tree maze and a maze with a loop.
-- `test_edge_cases`: one cell, one row, invalid dimensions, and start equals goal.
-- `test_ascii_maze`: the printed maze puts cell rows and wall rows on separate lines.
+The test suite covers:
 
-## Beginner glossary
-
-- **Cell:** one square in the maze.
-- **Graph:** a way to store cells and which cells have a passage between them.
-- **Passage:** an open connection between neighboring cells.
-- **Stack:** a pile; the newest item is removed first. DFS uses this.
-- **Queue:** a line; the oldest item is removed first. BFS uses this.
-- **Disjoint Set:** a structure that answers whether two cells are already connected. Kruskal uses it to avoid loops.
-- **Seed:** a number that starts the random generator. Reusing it makes a repeatable example.
-
-## Team workflow
-
-Use [the Phase 2 push plan](docs/PUSH_PLAN.md) to see each person's files and the order to push them. The current status is in [the progress report](docs/PHASE2_PROGRESS.md); replace its pending test note with the team's real results after running the suite. The Git history should show each person's real work; each member should read, explain, and make their own contribution to the files they commit.
+- Graph edges, duplicate edges, cell indexing, and invalid coordinates.
+- Stack and queue order, empty cases, queue wrap-around, and queue growth.
+- Maze generation across small, one-dimensional, and 50 by 50 grids; repeatable seeds; connectivity; and passage counts.
+- BFS shortest-path behavior, DFS/BFS routes, and invalid start or goal cells.
+- Maze validation for connected, acyclic grids and a grid containing a loop.
+- Boundary cases such as a one-cell maze and invalid dimensions.
+- ASCII rendering of cell rows and wall rows.
