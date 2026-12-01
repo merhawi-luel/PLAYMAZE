@@ -1,0 +1,16 @@
+# CMake build output
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+Testing/
+
+# Compiled programs and objects
+*.exe
+*.o
+*.obj
+*.a
+
+# Editor settings
+.vscode/
+.idea/
