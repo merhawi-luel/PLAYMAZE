@@ -12,7 +12,7 @@ The Phase 2 scope is the algorithmic core and its unit tests. The project does n
 - **Generation:** The program shuffles possible walls with Fisher-Yates and applies randomized Kruskal's algorithm. A custom Disjoint Set structure prevents cycles. A completed maze has `V - 1` passages for `V` cells.
 - **Search:** Iterative depth-first search (DFS) uses the custom stack. Breadth-first search (BFS) uses the custom circular-buffer queue. Parent links reconstruct the route; BFS finds a shortest route in an unweighted graph.
 - **Validation:** The validator checks that all cells are connected, no cycle exists, and the passage count is correct.
-- **Display:** The command-line demo marks the start as `S`, the goal as `G`, and the BFS route with green dots (`.`) in ANSI-compatible terminals. Each path cell resets its color before the next maze character.
+- **Display:** The command-line demo marks the start as `S`, the goal as `G`, and the BFS route with dots (`.`) in an ASCII grid.
 
 The core accepts dimensions from 1 to 50 to support boundary tests. The proposal's normal maze range is 5 to 50. The default demo uses a 10 by 10 maze and seed 42.
 
